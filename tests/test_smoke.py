@@ -18,6 +18,20 @@ def test_home_page_served():
     assert "text/html" in response.headers["content-type"]
 
 
+def test_company_introduction_is_the_first_page():
+    response = client.get("/")
+    assert "scarlett-project" in response.text
+    assert "signlab" in response.text
+    assert "contact@signlanguagelab.scarlett-project.cloud" in response.text
+    assert 'href="https://signlanguagelab.scarlett-project.cloud/sign/home.html"' in response.text
+
+
+def test_learning_homepage_remains_available():
+    response = client.get("/home.html")
+    assert response.status_code == 200
+    assert "수어학습 시작하기" in response.text
+
+
 def test_static_page_served():
     response = client.get("/login.html")
     assert response.status_code == 200

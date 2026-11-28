@@ -68,7 +68,7 @@ def serve_logo():
 
 @app.get("/")
 def read_root():
-    return FileResponse(frontend_dir / "html" / "home.html")
+    return FileResponse(frontend_dir / "html" / "company.html")
 
 # [추가] /login.html, /register.html 등 페이지별 HTML 파일을 동적으로 서빙
 @app.get("/{page}.html")
