@@ -1,0 +1,50 @@
+name: Inspect deployment
+
+on:
+  push:
+    branches: [ops/scarlett-deployment-inspect-20261128]
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-southeast-2
+
+      - name: Inspect application startup via SSM
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          commands = [
+              'cd /opt/sign-backend',
+              'docker ps -a --format "{{.Names}} {{.Status}} {{.Image}}"',
+              'docker inspect --format "status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} error={{.State.Error}}" sign-backend',
+              'docker logs --tail 150 sign-backend 2>&1',
+              'docker images --format "{{.Repository}}:{{.Tag}} {{.ID}}"',
+          ]
+          Path('/tmp/inspect-params.json').write_text(json.dumps({'commands': commands}))
+          PY
+          COMMAND_ID=$(aws ssm send-command --region ap-southeast-2 --instance-ids i-06f91de78a10949a6 --document-name AWS-RunShellScript --comment "inspect scarlett landing deployment" --parameters file:///tmp/inspect-params.json --query Command.CommandId --output text)
+          aws ssm wait command-executed --region ap-southeast-2 --command-id "$COMMAND_ID" --instance-id i-06f91de78a10949a6 || true
+          aws ssm get-command-invocation --region ap-southeast-2 --command-id "$COMMAND_ID" --instance-id i-06f91de78a10949a6 --output json > /tmp/inspect-result.json
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+          result = json.loads(Path('/tmp/inspect-result.json').read_text())
+          print('SSM status:', result['Status'])
+          for field in ('StandardOutputContent', 'StandardErrorContent'):
+              text = result.get(field, '')
+              text = re.sub(r'(://[^/:@\s]+:)[^@\s]+@', r'\1[REDACTED]@', text)
+              text = re.sub(r'input_value=.*', 'input_value=[REDACTED]', text)
+              print(text)
+          PY
