@@ -25,15 +25,19 @@ jobs:
           import json
           from pathlib import Path
           commands = [
+              'set -e',
               'cd /opt/sign-backend',
+              'docker image inspect 549303709378.dkr.ecr.ap-southeast-2.amazonaws.com/sign-backend:131df3c26703a19aba9a00ad2b37b27693c861eb >/dev/null',
+              'docker tag 549303709378.dkr.ecr.ap-southeast-2.amazonaws.com/sign-backend:131df3c26703a19aba9a00ad2b37b27693c861eb sign-backend:latest',
+              'docker compose up -d app',
+              'sleep 15',
               'docker ps -a --format "{{.Names}} {{.Status}} {{.Image}}"',
               'docker inspect --format "status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} error={{.State.Error}}" sign-backend',
-              'docker logs --tail 150 sign-backend 2>&1',
-              'docker images --format "{{.Repository}}:{{.Tag}} {{.ID}}"',
+              'docker logs --tail 60 sign-backend 2>&1',
           ]
           Path('/tmp/inspect-params.json').write_text(json.dumps({'commands': commands}))
           PY
-          COMMAND_ID=$(aws ssm send-command --region ap-southeast-2 --instance-ids i-06f91de78a10949a6 --document-name AWS-RunShellScript --comment "inspect scarlett landing deployment" --parameters file:///tmp/inspect-params.json --query Command.CommandId --output text)
+          COMMAND_ID=$(aws ssm send-command --region ap-southeast-2 --instance-ids i-06f91de78a10949a6 --document-name AWS-RunShellScript --comment "restore previous known-good scarlett image" --parameters file:///tmp/inspect-params.json --query Command.CommandId --output text)
           aws ssm wait command-executed --region ap-southeast-2 --command-id "$COMMAND_ID" --instance-id i-06f91de78a10949a6 || true
           aws ssm get-command-invocation --region ap-southeast-2 --command-id "$COMMAND_ID" --instance-id i-06f91de78a10949a6 --output json > /tmp/inspect-result.json
           python3 - <<'PY'
