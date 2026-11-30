@@ -6,9 +6,25 @@ signlanguagelab.scarlett-project.cloud {
 	redir / /sign/ 302
 	redir /sign /sign/ 308
 
-	# /sign/ 을 떼고 앱으로 전달한다 (WebSocket 포함)
+	# 회사 소개는 DB와 앱의 시작 상태에 관계없이 정적 파일로 제공한다.
 	handle_path /sign/* {
-		reverse_proxy app:8000
+		root * /srv/company-site/current
+
+		@companyPage path / /company.html
+		handle @companyPage {
+			rewrite * /html/company.html
+			file_server
+		}
+
+		@companyAssets path /css/company.css /js/company.js /logo.png /images/hand_icon.png
+		handle @companyAssets {
+			file_server
+		}
+
+		# 학습 화면과 API, WebSocket은 기존 앱으로 전달한다.
+		handle {
+			reverse_proxy app:8000
+		}
 	}
 
 	handle {

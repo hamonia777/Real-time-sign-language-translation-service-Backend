@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # 로컬에서 이미지를 빌드해 EC2 로 옮기고 docker compose 로 실행한다.
 #
 # 사용법 (프로젝트 루트에서):
@@ -43,6 +44,8 @@ echo "[4/5] 이미지 전송"
 docker save sign-backend:latest | gzip | ssh "${SSH_OPTS[@]}" "$TARGET" 'gunzip | sudo docker load'
 
 echo "[5/5] 컨테이너 실행"
-ssh "${SSH_OPTS[@]}" "$TARGET" "cd $REMOTE_DIR && sudo docker compose up -d && sudo docker image prune -f"
+ssh "${SSH_OPTS[@]}" "$TARGET" "cd $REMOTE_DIR && sudo bash -s -- sign-backend:latest company-site" < scripts/export_company_site.sh
+ssh "${SSH_OPTS[@]}" "$TARGET" "cd $REMOTE_DIR && sudo docker compose up -d && sudo docker exec sign-caddy caddy reload --config /etc/caddy/Caddyfile && sudo docker image prune -f"
+bash scripts/check_deployment_health.sh "https://signlanguagelab.scarlett-project.cloud/sign/"
 
 echo "완료: https://signlanguagelab.scarlett-project.cloud/sign/ (DNS 가 $HOST 를 가리켜야 인증서가 발급됩니다)"

@@ -114,18 +114,21 @@ jobs:
           IMAGE="$REGISTRY/$ECR_REPOSITORY:$GITHUB_SHA"
           COMPOSE_B64=$(base64 -w0 docker-compose.yml)
           CADDY_B64=$(base64 -w0 Caddyfile)
+          EXPORT_B64=$(base64 -w0 scripts/export_company_site.sh)
 
           # 서버에서 실행할 명령: 설정 파일 갱신 → ECR 로그인 → 새 이미지 pull → 재시작
-          jq -n --arg compose "$COMPOSE_B64" --arg caddy "$CADDY_B64" \
+          jq -n --arg compose "$COMPOSE_B64" --arg caddy "$CADDY_B64" --arg exporter "$EXPORT_B64" \
                 --arg registry "$REGISTRY" --arg image "$IMAGE" --arg region "$AWS_REGION" '{commands: [
             "set -e",
             "export PATH=$PATH:/snap/bin",
             "cd /opt/sign-backend",
             "echo \($compose) | base64 -d > docker-compose.yml",
             "echo \($caddy) | base64 -d > Caddyfile",
+            "echo \($exporter) | base64 -d > export_company_site.sh",
             "aws ecr get-login-password --region \($region) | docker login --username AWS --password-stdin \($registry)",
             "docker pull \($image)",
             "docker tag \($image) sign-backend:latest",
+            "bash export_company_site.sh \($image) company-site",
             "docker compose up -d",
             "docker exec sign-caddy caddy reload --config /etc/caddy/Caddyfile",
             "docker image prune -f",
@@ -156,12 +159,5 @@ jobs:
           echo "Status: $STATUS"
           [ "$STATUS" = "Success" ]
 
-      - name: Health check
-        run: |
-          for i in $(seq 1 30); do
-            CODE=$(curl -s -o /dev/null -w "%{http_code}" "$SERVICE_URL" || true)
-            [ "$CODE" = "200" ] && { echo "OK: $SERVICE_URL"; exit 0; }
-            sleep 10
-          done
-          echo "Health check failed: last status $CODE"
-          exit 1
+      - name: Health check (company and backend)
+        run: bash scripts/check_deployment_health.sh "$SERVICE_URL"
