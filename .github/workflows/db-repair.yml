@@ -35,7 +35,7 @@ jobs:
               'cd /opt/sign-backend',
               'docker ps -a --format "{{.Names}} {{.Status}} {{.Image}}"',
               'docker inspect --format "status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}" sign-backend',
-              'docker run --rm --env-file .env --entrypoint python sign-backend:latest -c ' + shlex.quote(code),
+              'docker run --rm --env-file .env -v /opt/sign-backend:/deployment:ro --entrypoint python sign-backend:latest -c ' + shlex.quote(code),
           ]
           Path('/tmp/db-params.json').write_text(json.dumps({'commands': commands}))
           PY
