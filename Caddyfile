@@ -2,8 +2,8 @@
 signlanguagelab.scarlett-project.cloud {
 	encode gzip
 
-	# 도메인 루트는 사용하지 않으므로 서비스 경로로 보낸다
-	redir / /sign/ 302
+	# 도메인 첫 접속은 회사 소개 페이지로 보낸다.
+	redir / /sign/?v=54fbb5c 302
 	redir /sign /sign/ 308
 
 	# 회사 소개는 DB와 앱의 시작 상태에 관계없이 정적 파일로 제공한다.
