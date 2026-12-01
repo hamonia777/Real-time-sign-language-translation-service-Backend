@@ -29,9 +29,8 @@ ssh "${SSH_OPTS[@]}" "$TARGET" \
 echo "[3/5] 설정 파일 업로드"
 ssh "${SSH_OPTS[@]}" "$TARGET" "sudo mkdir -p $REMOTE_DIR && sudo chown \$USER $REMOTE_DIR"
 scp "${SSH_OPTS[@]}" docker-compose.yml Caddyfile "$TARGET:$REMOTE_DIR/"
-if ! ssh "${SSH_OPTS[@]}" "$TARGET" "test -f $REMOTE_DIR/.env"; then
-  scp "${SSH_OPTS[@]}" .env "$TARGET:$REMOTE_DIR/"
-fi
+INSTALL_ENV_COMMAND=$(python3 -c 'from pathlib import Path; import shlex; print(shlex.quote(Path("scripts/install_initial_environment.py").read_text()))')
+ssh "${SSH_OPTS[@]}" "$TARGET" "sudo python3 -c $INSTALL_ENV_COMMAND $REMOTE_DIR" < .env
 ssh "${SSH_OPTS[@]}" "$TARGET" "chmod 600 $REMOTE_DIR/.env"
 
 VIDEO_DIR=${VIDEO_DIR:-$HOME/Downloads/data/data_set}

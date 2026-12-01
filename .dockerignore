@@ -5,6 +5,7 @@
 venv
 .env
 .env.*
+secrets
 __pycache__
 **/__pycache__
 *.pyc
