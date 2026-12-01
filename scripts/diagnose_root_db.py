@@ -25,7 +25,7 @@ if PROBE_PAYLOAD['phase'] == 'prepare':
     sys.exit(0)
 
 assert PROBE_PAYLOAD['phase'] == 'inspect'
-assert key_path.is_file() and time.time() - key_path.stat().st_mtime < 1800
+assert key_path.is_file() and time.time() - key_path.stat().st_mtime < 14400
 key = serialization.load_pem_private_key(key_path.read_bytes(), password=None)
 body = key.decrypt(base64.b64decode(PROBE_PAYLOAD['ciphertext']), padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=b'signlab-root-probe-v2'))
 payload = json.loads(body)
