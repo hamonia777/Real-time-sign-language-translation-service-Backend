@@ -6,6 +6,10 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: signlab_app
+      DB_NAME: signlab
       # 서버에서는 같은 compose 네트워크의 redis 컨테이너를 쓴다 (.env 의 127.0.0.1 을 덮어씀)
       REDIS_HOST: redis
       REDIS_PORT: "6379"
@@ -18,7 +22,42 @@ services:
       # 수어 학습 영상은 이미지에 넣지 않고 서버 폴더를 읽기 전용으로 연결한다
       - ./videos:/app/videos:ro
     depends_on:
-      - redis
+      redis:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.4.13
+    container_name: sign-mysql
+    restart: unless-stopped
+    mem_limit: 768m
+    environment:
+      MYSQL_DATABASE: signlab
+      MYSQL_USER: signlab_app
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql-app-password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql-root-password
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=128M
+      - --max-connections=50
+      - --performance-schema=OFF
+    secrets:
+      - source: mysql_app_password
+        target: mysql-app-password
+      - source: mysql_root_password
+        target: mysql-root-password
+      - source: mysql_health
+        target: mysql-health.cnf
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysql", "--defaults-extra-file=/run/secrets/mysql-health.cnf", "--batch", "--skip-column-names", "--execute=SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
 
   redis:
     image: redis:7-alpine
@@ -41,5 +80,15 @@ services:
       - app
 
 volumes:
+  mysql_data:
+    name: signlab_mysql_data
   caddy_data:
   caddy_config:
+
+secrets:
+  mysql_app_password:
+    file: ./secrets/mysql-app-password
+  mysql_root_password:
+    file: ./secrets/mysql-root-password
+  mysql_health:
+    file: ./secrets/mysql-health.cnf

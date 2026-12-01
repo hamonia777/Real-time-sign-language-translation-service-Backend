@@ -12,7 +12,7 @@
 #   - 이미지 pull: EC2 인스턴스 역할로 ECR 에서 받는다
 # AWS 쪽 준비는 scripts/setup_aws_ssm_deploy.sh 참고.
 #
-# 서버의 /opt/sign-backend/.env 와 videos/ 는 저장소에 없으며 배포로 바뀌지 않는다.
+# 서버의 .env 는 DB 설정만 갱신하며 그 외 설정과 videos/ 는 보존한다.
 
 name: CI/CD
 
@@ -115,9 +115,12 @@ jobs:
           COMPOSE_B64=$(base64 -w0 docker-compose.yml)
           CADDY_B64=$(base64 -w0 Caddyfile)
           EXPORT_B64=$(base64 -w0 scripts/export_company_site.sh)
+          PREPARE_B64=$(base64 -w0 scripts/prepare_database.py)
+          BOOTSTRAP_B64=$(base64 -w0 scripts/bootstrap_database.py)
 
           # 서버에서 실행할 명령: 설정 파일 갱신 → ECR 로그인 → 새 이미지 pull → 재시작
           jq -n --arg compose "$COMPOSE_B64" --arg caddy "$CADDY_B64" --arg exporter "$EXPORT_B64" \
+                --arg prepare "$PREPARE_B64" --arg bootstrap "$BOOTSTRAP_B64" \
                 --arg registry "$REGISTRY" --arg image "$IMAGE" --arg region "$AWS_REGION" '{commands: [
             "set -e",
             "export PATH=$PATH:/snap/bin",
@@ -125,12 +128,16 @@ jobs:
             "echo \($compose) | base64 -d > docker-compose.yml",
             "echo \($caddy) | base64 -d > Caddyfile",
             "echo \($exporter) | base64 -d > export_company_site.sh",
+            "echo \($prepare) | base64 -d > prepare_database.py",
+            "echo \($bootstrap) | base64 -d > bootstrap_database.py",
             "aws ecr get-login-password --region \($region) | docker login --username AWS --password-stdin \($registry)",
             "docker pull \($image)",
             "docker tag \($image) sign-backend:latest",
             "bash export_company_site.sh \($image) company-site",
+            "python3 prepare_database.py --directory .",
             "docker compose up -d",
             "docker exec sign-caddy caddy reload --config /etc/caddy/Caddyfile",
+            "docker exec -i sign-backend python - < bootstrap_database.py",
             "docker image prune -f",
             "docker ps --format \"{{.Names}} {{.Status}}\""
           ]}' > params.json
@@ -159,5 +166,5 @@ jobs:
           echo "Status: $STATUS"
           [ "$STATUS" = "Success" ]
 
-      - name: Health check (company and backend)
+      - name: Health check (company, backend and database APIs)
         run: bash scripts/check_deployment_health.sh "$SERVICE_URL"

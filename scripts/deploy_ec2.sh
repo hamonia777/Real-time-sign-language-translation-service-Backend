@@ -28,13 +28,16 @@ ssh "${SSH_OPTS[@]}" "$TARGET" \
 
 echo "[3/5] 설정 파일 업로드"
 ssh "${SSH_OPTS[@]}" "$TARGET" "sudo mkdir -p $REMOTE_DIR && sudo chown \$USER $REMOTE_DIR"
-scp "${SSH_OPTS[@]}" docker-compose.yml Caddyfile .env "$TARGET:$REMOTE_DIR/"
+scp "${SSH_OPTS[@]}" docker-compose.yml Caddyfile "$TARGET:$REMOTE_DIR/"
+if ! ssh "${SSH_OPTS[@]}" "$TARGET" "test -f $REMOTE_DIR/.env"; then
+  scp "${SSH_OPTS[@]}" .env "$TARGET:$REMOTE_DIR/"
+fi
 ssh "${SSH_OPTS[@]}" "$TARGET" "chmod 600 $REMOTE_DIR/.env"
 
 VIDEO_DIR=${VIDEO_DIR:-$HOME/Downloads/data/data_set}
 if [ -d "$VIDEO_DIR" ]; then
   echo "      수어 영상 동기화 ($VIDEO_DIR)"
-  rsync -az --delete -e "ssh ${SSH_OPTS[*]}" "$VIDEO_DIR/" "$TARGET:$REMOTE_DIR/videos/"
+  rsync -az -e "ssh ${SSH_OPTS[*]}" "$VIDEO_DIR/" "$TARGET:$REMOTE_DIR/videos/"
 else
   echo "      영상 폴더 없음, 건너뜀 ($VIDEO_DIR)"
   ssh "${SSH_OPTS[@]}" "$TARGET" "mkdir -p $REMOTE_DIR/videos"
@@ -45,7 +48,9 @@ docker save sign-backend:latest | gzip | ssh "${SSH_OPTS[@]}" "$TARGET" 'gunzip 
 
 echo "[5/5] 컨테이너 실행"
 ssh "${SSH_OPTS[@]}" "$TARGET" "cd $REMOTE_DIR && sudo bash -s -- sign-backend:latest company-site" < scripts/export_company_site.sh
+ssh "${SSH_OPTS[@]}" "$TARGET" "sudo python3 - --directory $REMOTE_DIR" < scripts/prepare_database.py
 ssh "${SSH_OPTS[@]}" "$TARGET" "cd $REMOTE_DIR && sudo docker compose up -d && sudo docker exec sign-caddy caddy reload --config /etc/caddy/Caddyfile && sudo docker image prune -f"
+ssh "${SSH_OPTS[@]}" "$TARGET" "sudo docker exec -i sign-backend python -" < scripts/bootstrap_database.py
 bash scripts/check_deployment_health.sh "https://signlanguagelab.scarlett-project.cloud/sign/"
 
 echo "완료: https://signlanguagelab.scarlett-project.cloud/sign/ (DNS 가 $HOST 를 가리켜야 인증서가 발급됩니다)"
