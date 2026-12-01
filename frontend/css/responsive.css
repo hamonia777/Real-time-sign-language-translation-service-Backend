@@ -1,0 +1,243 @@
+/* Shared layouts for the existing website on phones and tablets. */
+@media (max-width: 900px) {
+  .main-header {
+    height: auto;
+    min-height: 55px;
+  }
+
+  body.learning-page .main-header {
+    height: auto;
+    line-height: normal;
+  }
+
+  .main-header .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding: 12px 20px 0;
+  }
+
+  .main-header .nav-bar {
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .main-header .nav-bar a {
+    margin: 0;
+    padding: 8px 0;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .main-header .login-btn {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .top-layout {
+    flex-direction: column;
+  }
+
+  .top-layout > .profile-card,
+  .top-layout > .achievement-section {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    height: auto;
+    min-height: 350px;
+    padding: 40px 0;
+  }
+
+  .hero-inner {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .hero-text {
+    width: 100%;
+    margin-left: 0;
+    text-align: center;
+  }
+
+  .hero-text h1 {
+    font-size: clamp(24px, 6vw, 32px);
+  }
+
+  .hero-text .start-btn {
+    margin: 0 auto;
+  }
+
+  .hero-visual {
+    width: min(100%, 350px);
+  }
+
+  .hero-visual .hand-img {
+    width: 45%;
+  }
+
+  .hero-visual .person-img {
+    left: auto;
+    right: 0;
+    width: 50%;
+  }
+
+  .feature-content-wrapper {
+    align-items: center;
+  }
+
+  .feature-item,
+  .ranking-info,
+  .ranking-card {
+    width: 100%;
+    max-width: 450px;
+  }
+
+  .ranking-card {
+    padding: 20px 12px;
+  }
+
+  .card-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .rank-header,
+  .rank-row {
+    grid-template-columns: 32px minmax(0, 1fr) 50px;
+    padding-right: 4px;
+    padding-left: 4px;
+    font-size: 12px;
+  }
+
+  .rank-row > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .rank-row .p-circle {
+    width: 24px;
+    height: 24px;
+    margin-right: 4px;
+  }
+
+  .step-wrapper {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .step-wrapper .step-card {
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    min-height: 170px;
+  }
+
+  .step-wrapper .step-arrow {
+    transform: rotate(90deg);
+  }
+
+  .login-main,
+  .register-main {
+    height: auto;
+    min-height: calc(100svh - 100px);
+    padding: 24px 16px;
+  }
+
+  .login-main .login-card,
+  .register-main .register-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 780px;
+    padding: 24px 20px;
+  }
+
+  .support-main .category-row {
+    flex-wrap: wrap;
+  }
+
+  .search-bar-wrap #searchInput {
+    min-width: 0;
+  }
+
+  .search-bar-wrap .main-search-btn {
+    flex-shrink: 0;
+  }
+
+  .search-result-list li {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .search-result-list .btn-group {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .search-result-list .btn-group button {
+    width: auto;
+  }
+
+  .search-result-list .sign-word,
+  .profile-card .info-details {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .achievement-card .grass-graph-wrapper {
+    overflow-x: auto;
+  }
+
+  .achievement-card .grass-flex-outer {
+    min-width: 670px;
+  }
+
+  .mypage-container .box-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 16px;
+  }
+
+  .mypage-container .progress-item {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .mypage-container .item-left {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .mypage-container .progress-bar-container {
+    min-width: 0;
+  }
+
+  .mypage-container .basket-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nickname-modal-overlay .nickname-modal {
+    width: min(340px, calc(100% - 32px));
+  }
+
+  .photo-modal-overlay .photo-modal-img {
+    max-width: calc(100vw - 48px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .floating-container {
+    right: 16px;
+    bottom: 20px;
+  }
+}

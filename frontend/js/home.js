@@ -100,12 +100,11 @@ document.addEventListener('DOMContentLoaded', () => {
     //         rankingTable.appendChild(row);
     //     });
     // }
-    const URL_BASE = "http://127.0.0.1:8080";
     const rankingTable = document.getElementById('ranking-list');
     if (rankingTable) {
         async function fetchRanking() {
             try {
-                const response = await fetch(`${URL_BASE}/api/v1/users/ranking`);                
+                const response = await fetch('api/v1/users/ranking');
                 if (!response.ok) {
                     throw new Error('랭킹 데이터를 불러오는데 실패했습니다.');
                 }

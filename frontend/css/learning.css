@@ -160,7 +160,7 @@ body.learning-page .logo {
 /* ─── 본문 레이아웃 ─── */
 .learn-body {
   display: grid;
-  grid-template-columns: 1fr 280px;
+  grid-template-columns: minmax(0, 1fr) 280px;
   gap: 40px;
   align-items: start;
 }
@@ -914,5 +914,57 @@ body.learning-page .logo {
  
 .step4-congrats p {
   margin: 0;
+}
+
+@media (max-width: 768px) {
+  .learn-wrap {
+    padding: 0;
+  }
+
+  .learn-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .learn-body > * {
+    min-width: 0;
+  }
+
+  .side-info {
+    aspect-ratio: auto;
+  }
+
+  .stepper-row {
+    padding: 0 12px;
+    margin-bottom: 64px;
+  }
+
+  .stepper-row .node span {
+    font-size: 10px;
+  }
+
+  .video-box .char-huge {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+
+  .sentence-video-list-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sentence-video-list {
+    max-width: 100%;
+  }
+
+  .sentence-step-actions {
+    align-self: flex-end;
+  }
+
+  .step4-card {
+    flex-direction: column;
+    gap: 24px;
+  }
 }
  

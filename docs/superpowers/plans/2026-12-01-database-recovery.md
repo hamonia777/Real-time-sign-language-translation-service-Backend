@@ -46,11 +46,18 @@
 - [x] Reuse existing seed paths and check their supported categories and data sources.
 - [x] Transfer/run preparation before Compose starts; preserve secrets across subsequent deploys.
 - [x] Run existing seeds when needed after startup; verify DB-backed ranking and lessons as part of deployment checks.
-- [ ] Check workflow/shell/Compose syntax and run appropriate tests; independently review before deployment.
+- [x] Check workflow/shell/Compose syntax and run appropriate tests; independently review before deployment.
 
 ### Task 3: Deploy and verify the website and application identity
 
-- [ ] Deploy to the original EC2, wait for DB and app readiness, seed content and confirm public responses.
+- [x] Deploy to the original EC2, wait for DB and app readiness, seed content and confirm public responses.
 - [ ] Verify company/home/learning/login pages, lesson lists, videos, browser resources and responsive layouts.
 - [ ] Compare company website/email and available AWS account identity with the rejection requirements using official AWS guidance.
 - [ ] Record deployment evidence, fresh-data limits and remaining application steps; do not claim Activate approval.
+
+### Responsive follow-up requested during verification
+
+- The user requires full responsive behavior across all pages. Preserve the existing design and blue brand.
+- Browser inspection found a localhost ranking URL, collapsed learning video columns, hidden mobile navigation, and missing login/register viewport metadata. Fix these and responsive cards, forms and personal learning layouts.
+- Pre-deployment browser validation: 10 product pages at widths 320, 390, 568, 768, 820, 1024, 1440 (70 checks), all passed: status 200, no horizontal page overflow, all four menu links visible, learning video widths at least 180px.
+- [ ] Deploy UI fixes and repeat the checks against production without browser overrides.
