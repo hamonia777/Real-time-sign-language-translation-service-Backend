@@ -51,7 +51,7 @@
 ### Task 3: Deploy and verify the website and application identity
 
 - [x] Deploy to the original EC2, wait for DB and app readiness, seed content and confirm public responses.
-- [ ] Verify company/home/learning/login pages, lesson lists, videos, browser resources and responsive layouts.
+- [x] Verify company/home/learning/login pages, lesson lists, videos, browser resources and responsive layouts.
 - [ ] Compare company website/email and available AWS account identity with the rejection requirements using official AWS guidance.
 - [ ] Record deployment evidence, fresh-data limits and remaining application steps; do not claim Activate approval.
 
@@ -60,4 +60,6 @@
 - The user requires full responsive behavior across all pages. Preserve the existing design and blue brand.
 - Browser inspection found a localhost ranking URL, collapsed learning video columns, hidden mobile navigation, and missing login/register viewport metadata. Fix these and responsive cards, forms and personal learning layouts.
 - Pre-deployment browser validation: 10 product pages at widths 320, 390, 568, 768, 820, 1024, 1440 (70 checks), all passed: status 200, no horizontal page overflow, all four menu links visible, learning video widths at least 180px.
-- [ ] Deploy UI fixes and repeat the checks against production without browser overrides.
+- [x] Deploy UI fixes and repeat the checks against production without browser overrides.
+
+Actual deployment: commit 6f5598b, CI run 46588147949 succeeded. Fresh browser context without overrides: all70 production layout checks passed at 7 widths; learning videos occupy 280px at320px viewport. Existing browser cache can retain old HTML, so add Cache-Control:no-cache to HTML/JS/CSS routes for future revalidation. API and video cache behavior stays unchanged.

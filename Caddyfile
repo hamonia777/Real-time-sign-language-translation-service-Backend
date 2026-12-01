@@ -2,6 +2,10 @@
 signlanguagelab.scarlett-project.cloud {
 	encode gzip
 
+	# HTML과 프런트 코드는 다시 확인해 배포 후 예전 화면이 남지 않게 한다.
+	@frontend path / /sign /sign/ /sign/*.html /sign/css/* /sign/js/*
+	header @frontend Cache-Control "no-cache"
+
 	# 도메인 첫 접속은 회사 소개 페이지로 보낸다.
 	redir / /sign/?v=54fbb5c 302
 	redir /sign /sign/ 308
